@@ -199,3 +199,35 @@ public enum NotificationType
     OrderCompleted = 12,
     OrderCancelled = 13
 }
+
+public enum IngredientCategory
+{
+    Rice = 1,
+    WheatAndFlour = 2,
+    Pulses = 3,
+    Vegetables = 4,
+    Fruits = 5,
+    Spices = 6,
+    CookingOil = 7,
+    DairyProducts = 8,
+    SugarAndSweets = 9,
+    DryFruits = 10,
+    Beverages = 11,
+    DisposableItems = 12,
+    CleaningMaterials = 13,
+    Other = 14
+}
+
+public enum MeasurementUnitType
+{
+    Kilogram = 1,
+    Gram = 2,
+    Liter = 3,
+    Milliliter = 4,
+    Piece = 5,
+    Packet = 6,
+    Box = 7,
+    Bag = 8,
+    Bottle = 9,
+    Dozen = 10
+}

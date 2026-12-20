@@ -38,6 +38,10 @@ public static class DependencyInjection
         services.AddScoped<IQuotationService, QuotationService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddSingleton<IPdfExportService, PdfExportService>();
+        services.AddSingleton<IExcelExportService, ExcelExportService>();
+        services.AddScoped<IIngredientService, IngredientService>();
+        services.AddScoped<IRecipeService, RecipeService>();
+        services.AddScoped<IKiranaService, KiranaService>();
 
         return services;
     }

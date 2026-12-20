@@ -1,0 +1,121 @@
+using SaiMoryaCaterers.Application.Common.Models;
+using SaiMoryaCaterers.Domain.Enums;
+
+namespace SaiMoryaCaterers.Application.DTOs.Kirana;
+
+public sealed class IngredientQueryRequest : PagedRequest
+{
+    public IngredientCategory? Category { get; set; }
+    public bool LowStockOnly { get; set; }
+}
+
+public sealed record IngredientDto(
+    Guid Id,
+    string Name,
+    string? MarathiName,
+    IngredientCategory Category,
+    MeasurementUnitType BaseUnit,
+    MeasurementUnitType PurchaseUnit,
+    decimal UnitConversionFactor,
+    decimal DefaultPurchaseRate,
+    string? DefaultSupplierName,
+    decimal MinimumStockLevel,
+    decimal AvailableStockQuantity,
+    bool IsActive);
+
+public sealed record SaveIngredientRequest(
+    string Name,
+    string? MarathiName,
+    IngredientCategory Category,
+    MeasurementUnitType BaseUnit,
+    MeasurementUnitType PurchaseUnit,
+    decimal UnitConversionFactor,
+    decimal DefaultPurchaseRate,
+    string? DefaultSupplierName,
+    decimal MinimumStockLevel,
+    decimal AvailableStockQuantity,
+    bool IsActive);
+
+public sealed record RecipeIngredientDto(
+    Guid Id,
+    Guid IngredientId,
+    string IngredientName,
+    string? MarathiName,
+    decimal RequiredQuantity,
+    MeasurementUnitType Unit,
+    decimal WastagePercentage,
+    string? Notes);
+
+public sealed record RecipeDto(
+    Guid Id,
+    Guid FoodItemId,
+    string FoodItemName,
+    string? FoodItemMarathiName,
+    int StandardServingCount,
+    string? PreparationNotes,
+    IReadOnlyList<RecipeIngredientDto> Ingredients);
+
+public sealed record SaveRecipeIngredientRequest(
+    Guid IngredientId,
+    decimal RequiredQuantity,
+    MeasurementUnitType Unit,
+    decimal WastagePercentage,
+    string? Notes);
+
+public sealed record SaveRecipeRequest(
+    Guid FoodItemId,
+    int StandardServingCount,
+    string? PreparationNotes,
+    IReadOnlyList<SaveRecipeIngredientRequest> Ingredients);
+
+public sealed record KiranaListItemDto(
+    Guid Id,
+    Guid IngredientId,
+    string IngredientName,
+    string? MarathiName,
+    IngredientCategory Category,
+    decimal CalculatedQuantity,
+    decimal AdditionalQuantity,
+    decimal FinalRequiredQuantity,
+    decimal AvailableStock,
+    decimal PurchaseQuantity,
+    MeasurementUnitType Unit,
+    decimal EstimatedUnitRate,
+    decimal ActualUnitRate,
+    decimal EstimatedTotalAmount,
+    decimal ActualTotalAmount,
+    KiranaPurchaseStatus PurchaseStatus,
+    string? SupplierName,
+    string? Remarks,
+    bool IsManuallyModified);
+
+public sealed record KiranaListDetailDto(
+    Guid Id,
+    Guid OrderId,
+    string OrderNumber,
+    string FunctionName,
+    DateOnly FunctionStartDate,
+    string VenueLocation,
+    string CustomerName,
+    int ExpectedTotalGuests,
+    int VersionNumber,
+    bool IsLocked,
+    decimal TotalEstimatedCost,
+    decimal TotalActualCost,
+    DateTime GeneratedAtUtc,
+    IReadOnlyList<KiranaListItemDto> Items);
+
+public sealed record UpdateKiranaItemRequest(
+    decimal AdditionalQuantity,
+    decimal EstimatedUnitRate,
+    decimal ActualUnitRate,
+    KiranaPurchaseStatus PurchaseStatus,
+    string? SupplierName,
+    string? Remarks);
+
+public sealed record AddManualKiranaItemRequest(
+    Guid IngredientId,
+    decimal AdditionalQuantity,
+    decimal EstimatedUnitRate,
+    string? SupplierName,
+    string? Remarks);

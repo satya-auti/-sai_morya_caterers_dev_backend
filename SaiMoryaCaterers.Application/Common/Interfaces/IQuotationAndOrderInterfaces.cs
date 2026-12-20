@@ -1,4 +1,5 @@
 using SaiMoryaCaterers.Application.Common.Models;
+using SaiMoryaCaterers.Application.DTOs.Kirana;
 using SaiMoryaCaterers.Application.DTOs.Orders;
 using SaiMoryaCaterers.Application.DTOs.Quotations;
 
@@ -25,4 +26,5 @@ public interface IPdfExportService
 {
     byte[] GenerateQuotationPdf(QuotationDetailDto quotation);
     byte[] GenerateOrderSummaryPdf(OrderDetailDto order);
+    byte[] GenerateKiranaPdf(KiranaListDetailDto kirana, bool includeFinancials);
 }

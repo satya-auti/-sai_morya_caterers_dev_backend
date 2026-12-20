@@ -219,3 +219,11 @@
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/runtimes/win-x86/native/libstdc++-6.dll
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/runtimes/win-x86/native/libwinpthread-1.dll
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/runtimes/win-x86/native/qpdf.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/ClosedXML.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/ClosedXML.Parser.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/DocumentFormat.OpenXml.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/DocumentFormat.OpenXml.Framework.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/ExcelNumberFormat.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/RBush.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/SixLabors.Fonts.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Tests/bin/Debug/net10.0/System.IO.Packaging.dll

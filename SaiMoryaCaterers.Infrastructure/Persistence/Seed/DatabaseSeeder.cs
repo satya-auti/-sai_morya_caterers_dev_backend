@@ -71,6 +71,7 @@ public static class DatabaseSeeder
 
         await SeedFunctionTypesAsync(context);
         await SeedSampleMenuAsync(context);
+        await SeedIngredientsAndRecipesAsync(context);
         if (seedDemoData)
         {
             await SeedDemoScenariosAsync(context, passwordHasher);
@@ -165,6 +166,90 @@ public static class DatabaseSeeder
             new MenuPackageItem { MenuPackageId = weddingPkg.Id, FoodItemId = gulabJamun.Id, DisplayOrder = 6 }
         );
 
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedIngredientsAndRecipesAsync(ApplicationDbContext context)
+    {
+        if (await context.Ingredients.AnyAsync())
+        {
+            return;
+        }
+
+        var rice = new Ingredient { Name = "Basmati Rice", MarathiName = "बासमती तांदूळ", Category = IngredientCategory.Rice, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 95m, AvailableStockQuantity = 10m, MinimumStockLevel = 20m };
+        var oil = new Ingredient { Name = "Cooking Oil", MarathiName = "स्वयंपाकाचे तेल", Category = IngredientCategory.CookingOil, BaseUnit = MeasurementUnitType.Liter, PurchaseUnit = MeasurementUnitType.Liter, DefaultPurchaseRate = 145m, AvailableStockQuantity = 5m, MinimumStockLevel = 15m };
+        var cumin = new Ingredient { Name = "Cumin Seeds (Jeera)", MarathiName = "जिरे", Category = IngredientCategory.Spices, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 380m, AvailableStockQuantity = 0.5m, MinimumStockLevel = 2m };
+        var salt = new Ingredient { Name = "Salt", MarathiName = "मीठ", Category = IngredientCategory.Spices, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 25m, AvailableStockQuantity = 2m, MinimumStockLevel = 5m };
+        var paneer = new Ingredient { Name = "Fresh Paneer", MarathiName = "पनीर", Category = IngredientCategory.DairyProducts, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 360m, AvailableStockQuantity = 0m, MinimumStockLevel = 5m };
+        var toorDal = new Ingredient { Name = "Toor Dal", MarathiName = "तूर डाळ", Category = IngredientCategory.Pulses, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 150m, AvailableStockQuantity = 4m, MinimumStockLevel = 10m };
+        var chanaDal = new Ingredient { Name = "Chana Dal", MarathiName = "हरभरा डाळ", Category = IngredientCategory.Pulses, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 95m, AvailableStockQuantity = 0m, MinimumStockLevel = 10m };
+        var jaggery = new Ingredient { Name = "Jaggery (Gul)", MarathiName = "गूळ", Category = IngredientCategory.SugarAndSweets, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 65m, AvailableStockQuantity = 0m, MinimumStockLevel = 5m };
+        var sugar = new Ingredient { Name = "Sugar", MarathiName = "साखर", Category = IngredientCategory.SugarAndSweets, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 44m, AvailableStockQuantity = 5m, MinimumStockLevel = 10m };
+        var ghee = new Ingredient { Name = "Desi Ghee", MarathiName = "साजूक तूप", Category = IngredientCategory.DairyProducts, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 620m, AvailableStockQuantity = 1m, MinimumStockLevel = 3m };
+        var besan = new Ingredient { Name = "Besan (Gram Flour)", MarathiName = "बेसन", Category = IngredientCategory.WheatAndFlour, BaseUnit = MeasurementUnitType.Kilogram, PurchaseUnit = MeasurementUnitType.Kilogram, DefaultPurchaseRate = 105m, AvailableStockQuantity = 0m, MinimumStockLevel = 5m };
+
+        await context.Ingredients.AddRangeAsync(rice, oil, cumin, salt, paneer, toorDal, chanaDal, jaggery, sugar, ghee, besan);
+        await context.SaveChangesAsync();
+
+        var foodItems = await context.FoodItems.ToListAsync();
+        var jeeraRice = foodItems.FirstOrDefault(f => f.Name == "Jeera Rice");
+        var dalTadka = foodItems.FirstOrDefault(f => f.Name == "Dal Tadka");
+        var puranPoli = foodItems.FirstOrDefault(f => f.Name == "Puran Poli");
+        var paneerMasala = foodItems.FirstOrDefault(f => f.Name == "Paneer Butter Masala");
+        var kothimbirVadi = foodItems.FirstOrDefault(f => f.Name == "Kothimbir Vadi");
+        var gulabJamun = foodItems.FirstOrDefault(f => f.Name == "Gulab Jamun");
+
+        var recipes = new List<Recipe>();
+        if (jeeraRice is not null)
+        {
+            var r = new Recipe { FoodItemId = jeeraRice.Id, StandardServingCount = 100 };
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = rice.Id, RequiredQuantity = 12m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 2m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = oil.Id, RequiredQuantity = 1m, Unit = MeasurementUnitType.Liter, WastagePercentage = 0m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = cumin.Id, RequiredQuantity = 150m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = salt.Id, RequiredQuantity = 200m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
+            recipes.Add(r);
+        }
+        if (dalTadka is not null)
+        {
+            var r = new Recipe { FoodItemId = dalTadka.Id, StandardServingCount = 100 };
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = toorDal.Id, RequiredQuantity = 6m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 2m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = oil.Id, RequiredQuantity = 1.2m, Unit = MeasurementUnitType.Liter, WastagePercentage = 0m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = cumin.Id, RequiredQuantity = 100m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = salt.Id, RequiredQuantity = 250m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
+            recipes.Add(r);
+        }
+        if (puranPoli is not null)
+        {
+            var r = new Recipe { FoodItemId = puranPoli.Id, StandardServingCount = 100 };
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = chanaDal.Id, RequiredQuantity = 5m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 3m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = jaggery.Id, RequiredQuantity = 5m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 2m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = ghee.Id, RequiredQuantity = 2m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 0m });
+            recipes.Add(r);
+        }
+        if (paneerMasala is not null)
+        {
+            var r = new Recipe { FoodItemId = paneerMasala.Id, StandardServingCount = 100 };
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = paneer.Id, RequiredQuantity = 8m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 2m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = oil.Id, RequiredQuantity = 2m, Unit = MeasurementUnitType.Liter, WastagePercentage = 0m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = salt.Id, RequiredQuantity = 200m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
+            recipes.Add(r);
+        }
+        if (kothimbirVadi is not null)
+        {
+            var r = new Recipe { FoodItemId = kothimbirVadi.Id, StandardServingCount = 100 };
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = besan.Id, RequiredQuantity = 4m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 3m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = oil.Id, RequiredQuantity = 2.5m, Unit = MeasurementUnitType.Liter, WastagePercentage = 5m });
+            recipes.Add(r);
+        }
+        if (gulabJamun is not null)
+        {
+            var r = new Recipe { FoodItemId = gulabJamun.Id, StandardServingCount = 100 };
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = sugar.Id, RequiredQuantity = 6m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 2m });
+            r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = ghee.Id, RequiredQuantity = 2m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 0m });
+            recipes.Add(r);
+        }
+
+        await context.Recipes.AddRangeAsync(recipes);
         await context.SaveChangesAsync();
     }
 

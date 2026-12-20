@@ -2,6 +2,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using SaiMoryaCaterers.Application.Common.Interfaces;
+using SaiMoryaCaterers.Application.DTOs.Kirana;
 using SaiMoryaCaterers.Application.DTOs.Orders;
 using SaiMoryaCaterers.Application.DTOs.Quotations;
 
@@ -186,6 +187,104 @@ public sealed class PdfExportService : IPdfExportService
                 page.Footer().AlignCenter().Text(text =>
                 {
                     text.Span("Sai Morya Caterers | Page ");
+                    text.CurrentPageNumber();
+                    text.Span(" of ");
+                    text.TotalPages();
+                });
+            });
+        }).GeneratePdf();
+    }
+
+    public byte[] GenerateKiranaPdf(KiranaListDetailDto k, bool includeFinancials)
+    {
+        return Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(24);
+                page.DefaultTextStyle(x => x.FontSize(9).FontColor("#242124"));
+
+                page.Header().Row(row =>
+                {
+                    row.RelativeItem().Column(col =>
+                    {
+                        col.Item().Text("SAI MORYA CATERERS").FontSize(18).Bold().FontColor("#6D1D26");
+                        col.Item().Text(includeFinancials ? "Internal Kirana & Costing Sheet" : "Kirana Purchase List").FontSize(10).Bold().FontColor("#E87A1E");
+                    });
+                    row.ConstantItem(200).AlignRight().Column(col =>
+                    {
+                        col.Item().Text($"Order: {k.OrderNumber} (v{k.VersionNumber})").Bold();
+                        col.Item().Text($"Function Date: {k.FunctionStartDate:dd-MMM-yyyy}");
+                        col.Item().Text($"Guests: {k.ExpectedTotalGuests}");
+                    });
+                });
+
+                page.Content().PaddingVertical(10).Column(col =>
+                {
+                    col.Item().Border(1).BorderColor("#E6DFD5").Padding(8).Column(c =>
+                    {
+                        c.Item().Text($"Function: {k.FunctionName} | Customer: {k.CustomerName}").Bold();
+                        c.Item().Text($"Venue: {k.VenueLocation}");
+                    });
+
+                    col.Item().PaddingTop(10).Table(table =>
+                    {
+                        table.ColumnsDefinition(cols =>
+                        {
+                            cols.RelativeColumn(1.5f); // Category
+                            cols.RelativeColumn(2.5f); // Ingredient
+                            cols.RelativeColumn(1.2f); // Req Qty
+                            cols.RelativeColumn(1.2f); // Buy Qty
+                            cols.RelativeColumn(1f);   // Unit
+                            if (includeFinancials)
+                            {
+                                cols.RelativeColumn(1.2f); // Rate
+                                cols.RelativeColumn(1.4f); // Total
+                            }
+                            cols.RelativeColumn(1.2f); // Status
+                        });
+
+                        table.Header(h =>
+                        {
+                            h.Cell().Background("#6D1D26").Padding(5).Text("Category").FontColor(Colors.White).Bold();
+                            h.Cell().Background("#6D1D26").Padding(5).Text("Ingredient").FontColor(Colors.White).Bold();
+                            h.Cell().Background("#6D1D26").Padding(5).AlignRight().Text("Req Qty").FontColor(Colors.White).Bold();
+                            h.Cell().Background("#6D1D26").Padding(5).AlignRight().Text("Buy Qty").FontColor(Colors.White).Bold();
+                            h.Cell().Background("#6D1D26").Padding(5).Text("Unit").FontColor(Colors.White).Bold();
+                            if (includeFinancials)
+                            {
+                                h.Cell().Background("#6D1D26").Padding(5).AlignRight().Text("Rate (₹)").FontColor(Colors.White).Bold();
+                                h.Cell().Background("#6D1D26").Padding(5).AlignRight().Text("Est (₹)").FontColor(Colors.White).Bold();
+                            }
+                            h.Cell().Background("#6D1D26").Padding(5).Text("Status").FontColor(Colors.White).Bold();
+                        });
+
+                        foreach (var item in k.Items)
+                        {
+                            table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text(item.Category.ToString());
+                            table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text(item.IngredientName);
+                            table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).AlignRight().Text($"{item.FinalRequiredQuantity:N2}");
+                            table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).AlignRight().Text($"{item.PurchaseQuantity:N2}").Bold();
+                            table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text(item.Unit.ToString());
+                            if (includeFinancials)
+                            {
+                                table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).AlignRight().Text($"{item.EstimatedUnitRate:N2}");
+                                table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).AlignRight().Text($"{item.EstimatedTotalAmount:N2}");
+                            }
+                            table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text(item.PurchaseStatus.ToString());
+                        }
+                    });
+
+                    if (includeFinancials)
+                    {
+                        col.Item().PaddingTop(10).AlignRight().Text($"Total Estimated Kirana Cost: ₹{k.TotalEstimatedCost:N2}").Bold().FontSize(11).FontColor("#6D1D26");
+                    }
+                });
+
+                page.Footer().AlignCenter().Text(text =>
+                {
+                    text.Span($"Sai Morya Caterers | Generated {k.GeneratedAtUtc:dd-MMM-yyyy} | Page ");
                     text.CurrentPageNumber();
                     text.Span(" of ");
                     text.TotalPages();

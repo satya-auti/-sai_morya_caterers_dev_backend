@@ -46,6 +46,13 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<OrderMenuItem> OrderMenuItems => Set<OrderMenuItem>();
     public DbSet<OrderAdditionalService> OrderAdditionalServices => Set<OrderAdditionalService>();
     public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
+    public DbSet<MeasurementUnit> MeasurementUnits => Set<MeasurementUnit>();
+    public DbSet<Ingredient> Ingredients => Set<Ingredient>();
+    public DbSet<Recipe> Recipes => Set<Recipe>();
+    public DbSet<RecipeIngredient> RecipeIngredients => Set<RecipeIngredient>();
+    public DbSet<KiranaList> KiranaLists => Set<KiranaList>();
+    public DbSet<KiranaListItem> KiranaListItems => Set<KiranaListItem>();
+    public DbSet<KiranaListVersion> KiranaListVersions => Set<KiranaListVersion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -31,6 +31,13 @@ public interface IApplicationDbContext
     DbSet<OrderMenuItem> OrderMenuItems { get; }
     DbSet<OrderAdditionalService> OrderAdditionalServices { get; }
     DbSet<OrderStatusHistory> OrderStatusHistories { get; }
+    DbSet<MeasurementUnit> MeasurementUnits { get; }
+    DbSet<Ingredient> Ingredients { get; }
+    DbSet<Recipe> Recipes { get; }
+    DbSet<RecipeIngredient> RecipeIngredients { get; }
+    DbSet<KiranaList> KiranaLists { get; }
+    DbSet<KiranaListItem> KiranaListItems { get; }
+    DbSet<KiranaListVersion> KiranaListVersions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
