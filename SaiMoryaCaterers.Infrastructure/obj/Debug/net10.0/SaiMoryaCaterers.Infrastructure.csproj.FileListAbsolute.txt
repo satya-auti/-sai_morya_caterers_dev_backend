@@ -63,3 +63,4 @@
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Infrastructure/bin/Debug/net10.0/BuildHost-netcore/zh-Hant/System.CommandLine.resources.dll
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Infrastructure/bin/Debug/net10.0/SaiMoryaCaterers.Infrastructure.runtimeconfig.json
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Infrastructure/obj/Debug/net10.0/SaiMoryaCaterers.Infrastructure.genruntimeconfig.cache
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Infrastructure/obj/Debug/net10.0/SaiMoryaCaterers.Infrastructure.sourcelink.json

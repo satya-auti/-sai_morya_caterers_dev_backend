@@ -35,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<IFunctionTypeService, FunctionTypeService>();
         services.AddScoped<IMenuService, MenuService>();
         services.AddScoped<IInquiryService, InquiryService>();
+        services.AddScoped<IQuotationService, QuotationService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddSingleton<IPdfExportService, PdfExportService>();
 
         return services;
     }

@@ -250,6 +250,367 @@ namespace SaiMoryaCaterers.Infrastructure.Migrations
                     b.ToTable("EmployeeProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.FoodItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("FoodType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MarathiName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid>("MenuCategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("PreparationNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SuitableMealTypes")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FoodType");
+
+                    b.HasIndex("MenuCategoryId");
+
+                    b.ToTable("FoodItems", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.FunctionType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("FunctionTypes", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.Inquiry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdditionalNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("AlternateContactNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ContactMobile")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ContactPersonName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("ExpectedTotalGuests")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("FunctionEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("FunctionEndTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("FunctionName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateOnly>("FunctionStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("FunctionStartTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<Guid>("FunctionTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GoogleMapsLink")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("InquiryNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("InternalNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PinCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("SpecialRequirements")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Taluka")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("VenueAddress")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("VenueName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("VillageOrCity")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("FunctionStartDate");
+
+                    b.HasIndex("FunctionTypeId");
+
+                    b.HasIndex("InquiryNumber")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Inquiries", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.InquiryAdditionalService", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("InquiryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ServiceName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InquiryId");
+
+                    b.ToTable("InquiryAdditionalServices", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.InquiryMealMenuItem", b =>
+                {
+                    b.Property<Guid>("InquiryMealScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FoodItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("InquiryMealScheduleId", "FoodItemId");
+
+                    b.HasIndex("FoodItemId");
+
+                    b.ToTable("InquiryMealMenuItems", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.InquiryMealSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdditionalFoodItemsText")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("ExpectedGuests")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FoodTypePreference")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("InquiryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("MealDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("MealEndTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly?>("MealStartTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<int>("MealType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("MenuPackageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("RequiresFastingFood")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("RequiresJainFood")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ServiceRequirements")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("SpecialFoodInstructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuPackageId");
+
+                    b.HasIndex("InquiryId", "MealDate");
+
+                    b.ToTable("InquiryMealSchedules", (string)null);
+                });
+
             modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.LoginHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -341,6 +702,145 @@ namespace SaiMoryaCaterers.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("ManagerProfiles", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.MenuCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.ToTable("MenuCategories", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.MenuPackage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AdditionalCharges")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid?>("FunctionTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MaxGuestCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinGuestCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("PackageCategory")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("PricePerPerson")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FunctionTypeId");
+
+                    b.ToTable("MenuPackages", (string)null);
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.MenuPackageItem", b =>
+                {
+                    b.Property<Guid>("MenuPackageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FoodItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("MenuPackageId", "FoodItemId");
+
+                    b.HasIndex("FoodItemId");
+
+                    b.ToTable("MenuPackageItems", (string)null);
                 });
 
             modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.RefreshToken", b =>
@@ -571,6 +1071,84 @@ namespace SaiMoryaCaterers.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.FoodItem", b =>
+                {
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.MenuCategory", "MenuCategory")
+                        .WithMany("FoodItems")
+                        .HasForeignKey("MenuCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MenuCategory");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.Inquiry", b =>
+                {
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.CustomerProfile", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.FunctionType", "FunctionType")
+                        .WithMany()
+                        .HasForeignKey("FunctionTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("FunctionType");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.InquiryAdditionalService", b =>
+                {
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.Inquiry", "Inquiry")
+                        .WithMany("AdditionalServices")
+                        .HasForeignKey("InquiryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Inquiry");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.InquiryMealMenuItem", b =>
+                {
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.FoodItem", "FoodItem")
+                        .WithMany()
+                        .HasForeignKey("FoodItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.InquiryMealSchedule", "InquiryMealSchedule")
+                        .WithMany("SelectedFoodItems")
+                        .HasForeignKey("InquiryMealScheduleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FoodItem");
+
+                    b.Navigation("InquiryMealSchedule");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.InquiryMealSchedule", b =>
+                {
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.Inquiry", "Inquiry")
+                        .WithMany("MealSchedules")
+                        .HasForeignKey("InquiryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.MenuPackage", "MenuPackage")
+                        .WithMany()
+                        .HasForeignKey("MenuPackageId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Inquiry");
+
+                    b.Navigation("MenuPackage");
+                });
+
             modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.LoginHistory", b =>
                 {
                     b.HasOne("SaiMoryaCaterers.Domain.Entities.User", "User")
@@ -590,6 +1168,35 @@ namespace SaiMoryaCaterers.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.MenuPackage", b =>
+                {
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.FunctionType", "FunctionType")
+                        .WithMany()
+                        .HasForeignKey("FunctionTypeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("FunctionType");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.MenuPackageItem", b =>
+                {
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.FoodItem", "FoodItem")
+                        .WithMany("MenuPackageItems")
+                        .HasForeignKey("FoodItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SaiMoryaCaterers.Domain.Entities.MenuPackage", "MenuPackage")
+                        .WithMany("PackageItems")
+                        .HasForeignKey("MenuPackageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FoodItem");
+
+                    b.Navigation("MenuPackage");
                 });
 
             modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.RefreshToken", b =>
@@ -620,6 +1227,33 @@ namespace SaiMoryaCaterers.Infrastructure.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.FoodItem", b =>
+                {
+                    b.Navigation("MenuPackageItems");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.Inquiry", b =>
+                {
+                    b.Navigation("AdditionalServices");
+
+                    b.Navigation("MealSchedules");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.InquiryMealSchedule", b =>
+                {
+                    b.Navigation("SelectedFoodItems");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.MenuCategory", b =>
+                {
+                    b.Navigation("FoodItems");
+                });
+
+            modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.MenuPackage", b =>
+                {
+                    b.Navigation("PackageItems");
                 });
 
             modelBuilder.Entity("SaiMoryaCaterers.Domain.Entities.Role", b =>

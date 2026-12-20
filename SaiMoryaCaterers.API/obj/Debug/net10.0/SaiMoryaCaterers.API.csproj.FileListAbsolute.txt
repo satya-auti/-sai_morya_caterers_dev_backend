@@ -195,3 +195,4 @@
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.API/bin/Debug/net10.0/zh-Hans/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.API/bin/Debug/net10.0/zh-Hant/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 /Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.API/bin/Debug/net10.0/runtimes/win/lib/net9.0/System.Windows.Extensions.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.API/obj/Debug/net10.0/SaiMoryaCaterers.API.sourcelink.json

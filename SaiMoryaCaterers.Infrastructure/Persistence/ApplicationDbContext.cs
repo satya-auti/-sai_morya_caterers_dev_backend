@@ -39,6 +39,13 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<InquiryMealSchedule> InquiryMealSchedules => Set<InquiryMealSchedule>();
     public DbSet<InquiryMealMenuItem> InquiryMealMenuItems => Set<InquiryMealMenuItem>();
     public DbSet<InquiryAdditionalService> InquiryAdditionalServices => Set<InquiryAdditionalService>();
+    public DbSet<Quotation> Quotations => Set<Quotation>();
+    public DbSet<QuotationItem> QuotationItems => Set<QuotationItem>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderMealSchedule> OrderMealSchedules => Set<OrderMealSchedule>();
+    public DbSet<OrderMenuItem> OrderMenuItems => Set<OrderMenuItem>();
+    public DbSet<OrderAdditionalService> OrderAdditionalServices => Set<OrderAdditionalService>();
+    public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -24,6 +24,13 @@ public interface IApplicationDbContext
     DbSet<InquiryMealSchedule> InquiryMealSchedules { get; }
     DbSet<InquiryMealMenuItem> InquiryMealMenuItems { get; }
     DbSet<InquiryAdditionalService> InquiryAdditionalServices { get; }
+    DbSet<Quotation> Quotations { get; }
+    DbSet<QuotationItem> QuotationItems { get; }
+    DbSet<Order> Orders { get; }
+    DbSet<OrderMealSchedule> OrderMealSchedules { get; }
+    DbSet<OrderMenuItem> OrderMenuItems { get; }
+    DbSet<OrderAdditionalService> OrderAdditionalServices { get; }
+    DbSet<OrderStatusHistory> OrderStatusHistories { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
