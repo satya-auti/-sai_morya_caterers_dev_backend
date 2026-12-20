@@ -38,6 +38,16 @@ public interface IApplicationDbContext
     DbSet<KiranaList> KiranaLists { get; }
     DbSet<KiranaListItem> KiranaListItems { get; }
     DbSet<KiranaListVersion> KiranaListVersions { get; }
+    DbSet<EmployeeAssignment> EmployeeAssignments { get; }
+    DbSet<EmployeeAttendance> EmployeeAttendances { get; }
+    DbSet<CustomerPayment> CustomerPayments { get; }
+    DbSet<EmployeePayment> EmployeePayments { get; }
+    DbSet<Supplier> Suppliers { get; }
+    DbSet<InventoryTransaction> InventoryTransactions { get; }
+    DbSet<OrderExpense> OrderExpenses { get; }
+    DbSet<Notification> Notifications { get; }
+    DbSet<CustomerFeedback> CustomerFeedbacks { get; }
+    DbSet<BusinessSetting> BusinessSettings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);

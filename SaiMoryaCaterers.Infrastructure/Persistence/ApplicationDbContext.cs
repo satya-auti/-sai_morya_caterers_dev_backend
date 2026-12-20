@@ -53,6 +53,16 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<KiranaList> KiranaLists => Set<KiranaList>();
     public DbSet<KiranaListItem> KiranaListItems => Set<KiranaListItem>();
     public DbSet<KiranaListVersion> KiranaListVersions => Set<KiranaListVersion>();
+    public DbSet<EmployeeAssignment> EmployeeAssignments => Set<EmployeeAssignment>();
+    public DbSet<EmployeeAttendance> EmployeeAttendances => Set<EmployeeAttendance>();
+    public DbSet<CustomerPayment> CustomerPayments => Set<CustomerPayment>();
+    public DbSet<EmployeePayment> EmployeePayments => Set<EmployeePayment>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
+    public DbSet<OrderExpense> OrderExpenses => Set<OrderExpense>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<CustomerFeedback> CustomerFeedbacks => Set<CustomerFeedback>();
+    public DbSet<BusinessSetting> BusinessSettings => Set<BusinessSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
