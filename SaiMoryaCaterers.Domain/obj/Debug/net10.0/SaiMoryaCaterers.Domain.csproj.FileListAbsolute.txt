@@ -1,0 +1,11 @@
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/bin/Debug/net10.0/SaiMoryaCaterers.Domain.deps.json
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/bin/Debug/net10.0/SaiMoryaCaterers.Domain.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/bin/Debug/net10.0/SaiMoryaCaterers.Domain.pdb
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/SaiMoryaCaterers.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/SaiMoryaCaterers.Domain.AssemblyInfoInputs.cache
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/SaiMoryaCaterers.Domain.AssemblyInfo.cs
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/SaiMoryaCaterers.Domain.csproj.CoreCompileInputs.cache
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/SaiMoryaCaterers.Domain.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/refint/SaiMoryaCaterers.Domain.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/SaiMoryaCaterers.Domain.pdb
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Domain/obj/Debug/net10.0/ref/SaiMoryaCaterers.Domain.dll

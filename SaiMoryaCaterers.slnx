@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SaiMoryaCaterers.API/SaiMoryaCaterers.API.csproj" />
+  <Project Path="SaiMoryaCaterers.Application/SaiMoryaCaterers.Application.csproj" />
+  <Project Path="SaiMoryaCaterers.Domain/SaiMoryaCaterers.Domain.csproj" />
+  <Project Path="SaiMoryaCaterers.Infrastructure/SaiMoryaCaterers.Infrastructure.csproj" />
+  <Project Path="SaiMoryaCaterers.Tests/SaiMoryaCaterers.Tests.csproj" />
+</Solution>

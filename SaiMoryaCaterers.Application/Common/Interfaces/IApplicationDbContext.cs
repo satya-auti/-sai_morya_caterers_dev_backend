@@ -1,0 +1,30 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using SaiMoryaCaterers.Domain.Entities;
+
+namespace SaiMoryaCaterers.Application.Common.Interfaces;
+
+public interface IApplicationDbContext
+{
+    DbSet<User> Users { get; }
+    DbSet<Role> Roles { get; }
+    DbSet<UserRole> UserRoles { get; }
+    DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<LoginHistory> LoginHistories { get; }
+    DbSet<CustomerProfile> CustomerProfiles { get; }
+    DbSet<ManagerProfile> ManagerProfiles { get; }
+    DbSet<EmployeeProfile> EmployeeProfiles { get; }
+    DbSet<AuditLog> AuditLogs { get; }
+    DbSet<FunctionType> FunctionTypes { get; }
+    DbSet<MenuCategory> MenuCategories { get; }
+    DbSet<FoodItem> FoodItems { get; }
+    DbSet<MenuPackage> MenuPackages { get; }
+    DbSet<MenuPackageItem> MenuPackageItems { get; }
+    DbSet<Inquiry> Inquiries { get; }
+    DbSet<InquiryMealSchedule> InquiryMealSchedules { get; }
+    DbSet<InquiryMealMenuItem> InquiryMealMenuItems { get; }
+    DbSet<InquiryAdditionalService> InquiryAdditionalServices { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
+}

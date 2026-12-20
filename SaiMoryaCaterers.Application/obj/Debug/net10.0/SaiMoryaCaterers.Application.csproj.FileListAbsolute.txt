@@ -1,0 +1,15 @@
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/bin/Debug/net10.0/SaiMoryaCaterers.Application.deps.json
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/bin/Debug/net10.0/SaiMoryaCaterers.Application.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/bin/Debug/net10.0/SaiMoryaCaterers.Application.pdb
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/bin/Debug/net10.0/SaiMoryaCaterers.Domain.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/bin/Debug/net10.0/SaiMoryaCaterers.Domain.pdb
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMoryaCaterers.Application.csproj.AssemblyReference.cache
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMoryaCaterers.Application.GeneratedMSBuildEditorConfig.editorconfig
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMoryaCaterers.Application.AssemblyInfoInputs.cache
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMoryaCaterers.Application.AssemblyInfo.cs
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMoryaCaterers.Application.csproj.CoreCompileInputs.cache
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMorya.2BFF92A7.Up2Date
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMoryaCaterers.Application.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/refint/SaiMoryaCaterers.Application.dll
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/SaiMoryaCaterers.Application.pdb
+/Users/satyawanauti/.gemini/antigravity/scratch/sai-morya-caterers/backend/SaiMoryaCaterers.Application/obj/Debug/net10.0/ref/SaiMoryaCaterers.Application.dll
