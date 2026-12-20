@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using SaiMoryaCaterers.Application.Common.Interfaces;
 using SaiMoryaCaterers.Application.DTOs.Kirana;
 using SaiMoryaCaterers.Domain.Entities;
@@ -12,11 +13,13 @@ public sealed class KiranaService : IKiranaService
 {
     private readonly IApplicationDbContext _dbContext;
     private readonly IDateTimeService _dateTimeService;
+    private readonly IConfiguration? _configuration;
 
-    public KiranaService(IApplicationDbContext dbContext, IDateTimeService dateTimeService)
+    public KiranaService(IApplicationDbContext dbContext, IDateTimeService dateTimeService, IConfiguration? configuration = null)
     {
         _dbContext = dbContext;
         _dateTimeService = dateTimeService;
+        _configuration = configuration;
     }
 
     public async Task<KiranaListDetailDto?> GetByOrderIdAsync(Guid orderId, CancellationToken cancellationToken = default)
@@ -295,6 +298,76 @@ public sealed class KiranaService : IKiranaService
         kirana.IsLocked = isLocked;
         await _dbContext.SaveChangesAsync(cancellationToken);
         return (await GetByOrderIdAsync(kirana.OrderId, cancellationToken))!;
+    }
+
+    public async Task<CustomerKiranaExportDto> GetCustomerKiranaExportAsync(Guid orderId, CancellationToken cancellationToken = default)
+    {
+        var kirana = await _dbContext.KiranaLists
+            .Include(k => k.Order).ThenInclude(o => o.Customer).ThenInclude(c => c.User)
+            .Include(k => k.Order).ThenInclude(o => o.MealSchedules).ThenInclude(m => m.SelectedFoodItems).ThenInclude(sf => sf.FoodItem)
+            .Include(k => k.Order).ThenInclude(o => o.MealSchedules).ThenInclude(m => m.MenuPackage).ThenInclude(p => p!.PackageItems).ThenInclude(pi => pi.FoodItem)
+            .Include(k => k.Items)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(k => k.OrderId == orderId, cancellationToken)
+            ?? throw new NotFoundException("KiranaList", orderId);
+
+        var order = kirana.Order;
+        var mealMenus = order.MealSchedules
+            .OrderBy(m => m.MealDate)
+            .ThenBy(m => m.MealType)
+            .Select(m =>
+            {
+                var dishes = new List<string>();
+                if (m.MenuPackage is not null)
+                {
+                    foreach (var pi in m.MenuPackage.PackageItems.OrderBy(x => x.DisplayOrder))
+                    {
+                        var label = string.IsNullOrWhiteSpace(pi.FoodItem.MarathiName)
+                            ? pi.FoodItem.Name
+                            : $"{pi.FoodItem.Name} ({pi.FoodItem.MarathiName})";
+                        if (!dishes.Contains(label)) dishes.Add(label);
+                    }
+                }
+                foreach (var sf in m.SelectedFoodItems)
+                {
+                    var label = string.IsNullOrWhiteSpace(sf.FoodItem.MarathiName)
+                        ? sf.FoodItem.Name
+                        : $"{sf.FoodItem.Name} ({sf.FoodItem.MarathiName})";
+                    if (!dishes.Contains(label)) dishes.Add(label);
+                }
+                if (!string.IsNullOrWhiteSpace(m.AdditionalFoodItemsText))
+                {
+                    dishes.Add(m.AdditionalFoodItemsText.Trim());
+                }
+
+                return new CustomerKiranaMealMenuDto(m.MealDate, m.MealType, m.ExpectedGuests, dishes);
+            })
+            .ToList();
+
+        var items = kirana.Items
+            .Where(i => i.PurchaseStatus != KiranaPurchaseStatus.Cancelled && i.FinalRequiredQuantity > 0)
+            .OrderBy(i => i.Category)
+            .ThenBy(i => i.IngredientName)
+            .Select(i => new CustomerKiranaItemDto(i.IngredientName, i.MarathiName, i.FinalRequiredQuantity, i.Unit))
+            .ToList();
+
+        var address = $"{order.VenueName}, {order.VenueAddress}, {order.VillageOrCity}, {order.District} - {order.PinCode}";
+        var catererName = _configuration?["Business:Name"] ?? "Sai Morya Caterers";
+        var catererPhone = _configuration?["Business:Phone"] ?? "+91 9876543210";
+
+        return new CustomerKiranaExportDto(
+            order.OrderNumber,
+            order.FunctionName,
+            order.FunctionStartDate,
+            order.FunctionEndDate,
+            order.ExpectedTotalGuests,
+            order.Customer.User.FullName,
+            order.Customer.User.PrimaryMobile,
+            address,
+            catererName,
+            catererPhone,
+            mealMenus,
+            items);
     }
 
     private static void RecalculateListTotals(KiranaList kirana)

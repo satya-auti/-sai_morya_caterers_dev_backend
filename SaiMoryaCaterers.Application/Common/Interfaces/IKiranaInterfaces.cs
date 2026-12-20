@@ -24,6 +24,7 @@ public interface IKiranaService
     Task<KiranaListDetailDto> UpdateItemAsync(Guid kiranaListId, Guid itemId, Guid userId, UpdateKiranaItemRequest request, CancellationToken cancellationToken = default);
     Task<KiranaListDetailDto> AddManualItemAsync(Guid kiranaListId, Guid userId, AddManualKiranaItemRequest request, CancellationToken cancellationToken = default);
     Task<KiranaListDetailDto> SetLockAsync(Guid kiranaListId, bool isLocked, CancellationToken cancellationToken = default);
+    Task<CustomerKiranaExportDto> GetCustomerKiranaExportAsync(Guid orderId, CancellationToken cancellationToken = default);
 }
 
 public interface IExcelExportService

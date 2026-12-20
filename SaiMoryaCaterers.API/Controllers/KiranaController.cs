@@ -117,4 +117,19 @@ public sealed class KiranaController : ControllerBase
         var bytes = _excelService.GenerateKiranaExcel(kirana, includeFinancials);
         return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"{kirana.OrderNumber}-Kirana.xlsx");
     }
+
+    [HttpGet("order/{orderId:guid}/customer-pdf")]
+    public async Task<IActionResult> DownloadCustomerPdf(Guid orderId, CancellationToken cancellationToken)
+    {
+        var data = await _kiranaService.GetCustomerKiranaExportAsync(orderId, cancellationToken);
+        var bytes = _pdfService.GenerateCustomerKiranaPdf(data);
+        return File(bytes, "application/pdf", $"{data.OrderNumber}-Customer-Kirana.pdf");
+    }
+
+    [HttpGet("order/{orderId:guid}/customer-share-data")]
+    public async Task<ActionResult<ApiResponse<CustomerKiranaExportDto>>> GetCustomerShareData(Guid orderId, CancellationToken cancellationToken)
+    {
+        var data = await _kiranaService.GetCustomerKiranaExportAsync(orderId, cancellationToken);
+        return Ok(ApiResponse<CustomerKiranaExportDto>.Ok(data));
+    }
 }

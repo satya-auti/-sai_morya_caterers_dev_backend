@@ -5,6 +5,7 @@ using SaiMoryaCaterers.Application.Common.Interfaces;
 using SaiMoryaCaterers.Application.DTOs.Kirana;
 using SaiMoryaCaterers.Application.DTOs.Orders;
 using SaiMoryaCaterers.Application.DTOs.Quotations;
+using SaiMoryaCaterers.Domain.Enums;
 
 namespace SaiMoryaCaterers.Infrastructure.Services;
 
@@ -292,4 +293,121 @@ public sealed class PdfExportService : IPdfExportService
             });
         }).GeneratePdf();
     }
+
+    public byte[] GenerateCustomerKiranaPdf(CustomerKiranaExportDto d)
+    {
+        return Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(18);
+                page.DefaultTextStyle(x => x.FontSize(8.5f).FontColor("#242124"));
+
+                page.Header().Row(row =>
+                {
+                    row.RelativeItem().Column(col =>
+                    {
+                        col.Item().Text(d.CatererName.ToUpperInvariant()).FontSize(15).Bold().FontColor("#6D1D26");
+                        col.Item().Text($"Caterer Contact: {d.CatererMobile}  |  Customer Kirana List (ग्राहक किराणा यादी)").FontSize(9).Bold().FontColor("#E87A1E");
+                    });
+                    row.ConstantItem(155).AlignRight().Column(col =>
+                    {
+                        col.Item().Text($"Order: {d.OrderNumber}").Bold();
+                        col.Item().Text($"Date: {d.FunctionStartDate:dd-MMM-yyyy}");
+                        col.Item().Text($"Guests: {d.ExpectedTotalGuests}").Bold();
+                    });
+                });
+
+                page.Content().PaddingVertical(6).Column(col =>
+                {
+                    // Compact Customer, Address & Menu Header
+                    col.Item().Border(1).BorderColor("#E6DFD5").Padding(6).Column(c =>
+                    {
+                        c.Item().Text($"Function: {d.FunctionName}   |   Customer: {d.CustomerName} ({d.CustomerMobile})").Bold().FontColor("#6D1D26");
+                        c.Item().Text($"Address: {d.EventAddress}").FontSize(8);
+                        foreach (var meal in d.MealMenus)
+                        {
+                            var dishList = meal.MenuItems.Count > 0 ? string.Join(", ", meal.MenuItems) : "Standard Menu";
+                            c.Item().PaddingTop(1).Text($"Menu ({meal.MealDate:dd-MMM} {meal.MealType} - {meal.ExpectedGuests} Guests): {dishList}").FontSize(8);
+                        }
+                    });
+
+                    // 2-Column Side-by-Side Bilingual Kirana Table (fits 50-60 items cleanly on 1 A4 page)
+                    var items = d.Items;
+                    var mid = (int)Math.Ceiling(items.Count / 2.0);
+                    var leftItems = items.Take(mid).ToList();
+                    var rightItems = items.Skip(mid).ToList();
+
+                    col.Item().PaddingTop(6).Row(row =>
+                    {
+                        row.RelativeItem().Element(e => BuildCompactKiranaColumn(e, leftItems, 1));
+                        row.ConstantItem(8);
+                        row.RelativeItem().Element(e => BuildCompactKiranaColumn(e, rightItems, mid + 1));
+                    });
+                });
+
+                page.Footer().AlignCenter().Text(text =>
+                {
+                    text.Span($"{d.CatererName} ({d.CatererMobile}) | Page ");
+                    text.CurrentPageNumber();
+                    text.Span(" of ");
+                    text.TotalPages();
+                });
+            });
+        }).GeneratePdf();
+    }
+
+    private static void BuildCompactKiranaColumn(IContainer container, IReadOnlyList<CustomerKiranaItemDto> items, int startIndex)
+    {
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        container.Table(table =>
+        {
+            table.ColumnsDefinition(cols =>
+            {
+                cols.ConstantColumn(22);  // #
+                cols.RelativeColumn(3f);  // English + Marathi Name
+                cols.ConstantColumn(58);  // Qty + Unit
+            });
+
+            table.Header(h =>
+            {
+                h.Cell().Background("#6D1D26").Padding(3).Text("#").FontColor(Colors.White).Bold().FontSize(8);
+                h.Cell().Background("#6D1D26").Padding(3).Text("Item (English / मराठी)").FontColor(Colors.White).Bold().FontSize(8);
+                h.Cell().Background("#6D1D26").Padding(3).AlignRight().Text("Qty").FontColor(Colors.White).Bold().FontSize(8);
+            });
+
+            for (var i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                var bg = i % 2 == 1 ? "#FAF8F5" : "#FFFFFF";
+                var label = string.IsNullOrWhiteSpace(item.MarathiName)
+                    ? item.IngredientName
+                    : $"{item.IngredientName} / {item.MarathiName}";
+
+                table.Cell().Background(bg).BorderBottom(0.5f).BorderColor("#E6DFD5").PaddingVertical(2.5f).PaddingHorizontal(3).Text((startIndex + i).ToString()).FontSize(8);
+                table.Cell().Background(bg).BorderBottom(0.5f).BorderColor("#E6DFD5").PaddingVertical(2.5f).PaddingHorizontal(3).Text(label).FontSize(8);
+                table.Cell().Background(bg).BorderBottom(0.5f).BorderColor("#E6DFD5").PaddingVertical(2.5f).PaddingHorizontal(3).AlignRight().Text($"{item.Quantity:0.##} {FormatUnit(item.Unit)}").Bold().FontSize(8);
+            }
+        });
+    }
+
+    private static string FormatUnit(MeasurementUnitType unit) => unit switch
+    {
+        MeasurementUnitType.Kilogram => "kg",
+        MeasurementUnitType.Gram => "g",
+        MeasurementUnitType.Liter => "ltr",
+        MeasurementUnitType.Milliliter => "ml",
+        MeasurementUnitType.Piece => "pcs",
+        MeasurementUnitType.Packet => "pkt",
+        MeasurementUnitType.Box => "box",
+        MeasurementUnitType.Bag => "bag",
+        MeasurementUnitType.Bottle => "btl",
+        MeasurementUnitType.Dozen => "doz",
+        _ => unit.ToString()
+    };
 }

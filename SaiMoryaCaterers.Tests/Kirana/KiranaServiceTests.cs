@@ -64,5 +64,10 @@ public sealed class KiranaServiceTests
         Assert.True(pdfService.GenerateKiranaPdf(regenerated, includeFinancials: true).Length > 100);
         Assert.True(pdfService.GenerateKiranaPdf(regenerated, includeFinancials: false).Length > 100);
         Assert.True(excelService.GenerateKiranaExcel(regenerated, includeFinancials: true).Length > 100);
+
+        var customerExport = await kiranaService.GetCustomerKiranaExportAsync(order.Id);
+        Assert.NotEmpty(customerExport.MealMenus);
+        Assert.NotEmpty(customerExport.Items);
+        Assert.True(pdfService.GenerateCustomerKiranaPdf(customerExport).Length > 100);
     }
 }

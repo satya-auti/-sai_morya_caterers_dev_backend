@@ -27,4 +27,5 @@ public interface IPdfExportService
     byte[] GenerateQuotationPdf(QuotationDetailDto quotation);
     byte[] GenerateOrderSummaryPdf(OrderDetailDto order);
     byte[] GenerateKiranaPdf(KiranaListDetailDto kirana, bool includeFinancials);
+    byte[] GenerateCustomerKiranaPdf(CustomerKiranaExportDto customerKirana);
 }

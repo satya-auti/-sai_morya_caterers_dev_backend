@@ -119,3 +119,29 @@ public sealed record AddManualKiranaItemRequest(
     decimal EstimatedUnitRate,
     string? SupplierName,
     string? Remarks);
+
+public sealed record CustomerKiranaMealMenuDto(
+    DateOnly MealDate,
+    MealType MealType,
+    int ExpectedGuests,
+    IReadOnlyList<string> MenuItems);
+
+public sealed record CustomerKiranaItemDto(
+    string IngredientName,
+    string? MarathiName,
+    decimal Quantity,
+    MeasurementUnitType Unit);
+
+public sealed record CustomerKiranaExportDto(
+    string OrderNumber,
+    string FunctionName,
+    DateOnly FunctionStartDate,
+    DateOnly FunctionEndDate,
+    int ExpectedTotalGuests,
+    string CustomerName,
+    string CustomerMobile,
+    string EventAddress,
+    string CatererName,
+    string CatererMobile,
+    IReadOnlyList<CustomerKiranaMealMenuDto> MealMenus,
+    IReadOnlyList<CustomerKiranaItemDto> Items);
