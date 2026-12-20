@@ -125,7 +125,7 @@ if (app.Environment.IsDevelopment())
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
     await dbContext.Database.MigrateAsync();
-    await DatabaseSeeder.SeedAsync(dbContext, hasher);
+    await DatabaseSeeder.SeedAsync(dbContext, hasher, seedDemoData: true);
 }
 else
 {
