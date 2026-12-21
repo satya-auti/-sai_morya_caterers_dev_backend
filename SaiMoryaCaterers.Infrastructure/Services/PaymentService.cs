@@ -77,6 +77,39 @@ public sealed class PaymentService : IPaymentService
             payments);
     }
 
+    public async Task<CustomerPaymentDto> GetCustomerPaymentByIdAsync(
+        Guid paymentId,
+        Guid currentUserId,
+        bool isStaff,
+        CancellationToken cancellationToken = default)
+    {
+        var p = await _dbContext.CustomerPayments
+            .Include(x => x.Order)
+            .Include(x => x.Customer).ThenInclude(c => c.User)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == paymentId, cancellationToken)
+            ?? throw new NotFoundException(nameof(CustomerPayment), paymentId);
+
+        if (!isStaff && p.Customer.UserId != currentUserId)
+        {
+            throw new UnauthorizedAccessException("You cannot access another customer's receipt.");
+        }
+
+        return new CustomerPaymentDto(
+            p.Id,
+            p.PaymentReferenceNumber,
+            p.OrderId,
+            p.Order.OrderNumber,
+            p.Customer.User.FullName,
+            p.PaymentDateUtc,
+            p.PaymentType,
+            p.Amount,
+            p.PaymentMethod,
+            p.TransactionReference,
+            p.TransactionStatus,
+            p.Remarks);
+    }
+
     public async Task<CustomerPaymentDto> RecordCustomerPaymentAsync(
         RecordCustomerPaymentRequest request,
         Guid staffUserId,
@@ -230,6 +263,40 @@ public sealed class PaymentService : IPaymentService
                 p.TransactionStatus,
                 p.Remarks))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<EmployeePaymentDto> GetEmployeePaymentByIdAsync(
+        Guid paymentId,
+        Guid currentUserId,
+        bool isAdminOrManager,
+        CancellationToken cancellationToken = default)
+    {
+        var p = await _dbContext.EmployeePayments
+            .Include(x => x.EmployeeOrManagerUser)
+            .Include(x => x.RelatedOrder)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == paymentId, cancellationToken)
+            ?? throw new NotFoundException(nameof(EmployeePayment), paymentId);
+
+        if (!isAdminOrManager && p.EmployeeOrManagerUserId != currentUserId)
+        {
+            throw new UnauthorizedAccessException("You cannot access another employee's payment receipt.");
+        }
+
+        return new EmployeePaymentDto(
+            p.Id,
+            p.PaymentReferenceNumber,
+            p.EmployeeOrManagerUserId,
+            p.EmployeeOrManagerUser.FullName,
+            p.RelatedOrder?.OrderNumber,
+            p.SalaryPeriod,
+            p.PaymentDateUtc,
+            p.NetPayableAmount,
+            p.PaidAmount,
+            p.PendingAmount,
+            p.PaymentMethod,
+            p.TransactionStatus,
+            p.Remarks);
     }
 
     public async Task<EmployeePaymentDto> RecordEmployeePaymentAsync(

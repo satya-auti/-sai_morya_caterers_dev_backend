@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SaiMoryaCaterers.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eac8b5d51af1ee0785ff1d5675abe6d8d95853de")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+28fd9f0fc58b8a6cf23ba6357a10e3cbedfd69f4")]
 [assembly: System.Reflection.AssemblyProductAttribute("SaiMoryaCaterers.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SaiMoryaCaterers.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

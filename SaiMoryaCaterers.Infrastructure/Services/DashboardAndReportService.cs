@@ -36,6 +36,7 @@ public sealed class DashboardAndReportService : IDashboardAndReportService
             metrics["UpcomingFunctions"] = orders.Count(o => o.FunctionStartDate > todayIst && o.OrderStatus != OrderStatus.Cancelled && o.OrderStatus != OrderStatus.Completed);
             metrics["CompletedOrders"] = orders.Count(o => o.OrderStatus == OrderStatus.Completed);
             metrics["TotalBookingValue"] = orders.Where(o => o.OrderStatus != OrderStatus.Cancelled).Sum(o => o.TotalAmount);
+            metrics["LowStockIngredients"] = await _dbContext.Ingredients.CountAsync(i => i.AvailableStockQuantity <= i.MinimumStockLevel, cancellationToken);
 
             if (role == "Admin")
             {

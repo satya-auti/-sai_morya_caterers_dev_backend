@@ -19,6 +19,99 @@ public sealed class OrderService : IOrderService
         _dateTimeService = dateTimeService;
     }
 
+    public async Task<IReadOnlyList<CustomerOptionDto>> GetCustomerOptionsAsync(CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.CustomerProfiles
+            .Include(c => c.User)
+            .AsNoTracking()
+            .OrderBy(c => c.User.FullName)
+            .Select(c => new CustomerOptionDto(c.Id, c.CustomerCode, c.User.FullName, c.User.PrimaryMobile))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<OrderDetailDto> CreateManualOrderAsync(
+        CreateManualOrderRequest request,
+        Guid staffUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var customer = await _dbContext.CustomerProfiles
+            .Include(c => c.User)
+            .FirstOrDefaultAsync(c => c.Id == request.CustomerId, cancellationToken)
+            ?? throw new NotFoundException(nameof(CustomerProfile), request.CustomerId);
+
+        var todayIst = DateOnly.FromDateTime(_dateTimeService.IstNow);
+        var orderCount = await _dbContext.Orders.IgnoreQueryFilters().CountAsync(cancellationToken) + 1;
+        var orderNumber = $"SMC-ORD-{todayIst.Year}-{orderCount:D4}";
+
+        var subtotal = request.MealSchedules.Sum(m => m.ExpectedGuests * m.RatePerPerson);
+        var total = Math.Max(0m, subtotal - request.DiscountAmount + request.TaxAmount);
+
+        var order = new Order
+        {
+            OrderNumber = orderNumber,
+            CustomerId = customer.Id,
+            FunctionName = request.FunctionName.Trim(),
+            FunctionTypeId = request.FunctionTypeId,
+            FunctionStartDate = request.FunctionStartDate,
+            FunctionEndDate = request.FunctionEndDate,
+            VenueName = request.VenueName.Trim(),
+            VenueAddress = request.VenueAddress.Trim(),
+            VillageOrCity = request.VillageOrCity.Trim(),
+            Taluka = request.Taluka.Trim(),
+            District = request.District.Trim(),
+            State = request.State.Trim(),
+            PinCode = request.PinCode.Trim(),
+            ContactPersonName = request.ContactPersonName.Trim(),
+            ContactMobile = request.ContactMobile.Trim(),
+            ExpectedTotalGuests = request.ExpectedTotalGuests,
+            Subtotal = subtotal,
+            DiscountAmount = request.DiscountAmount,
+            TaxAmount = request.TaxAmount,
+            TotalAmount = total,
+            RequiredAdvanceAmount = request.RequiredAdvanceAmount,
+            OrderStatus = request.InitialStatus,
+            PaymentStatus = OrderPaymentStatus.Unpaid
+        };
+
+        foreach (var m in request.MealSchedules)
+        {
+            var meal = new OrderMealSchedule
+            {
+                OrderId = order.Id,
+                MealDate = m.MealDate,
+                MealType = m.MealType,
+                ExpectedGuests = m.ExpectedGuests,
+                MenuPackageId = m.MenuPackageId,
+                RatePerPerson = m.RatePerPerson,
+                FoodTypePreference = m.FoodTypePreference
+            };
+            foreach (var fid in m.SelectedFoodItemIds.Distinct())
+            {
+                meal.SelectedFoodItems.Add(new OrderMenuItem
+                {
+                    OrderMealScheduleId = meal.Id,
+                    FoodItemId = fid
+                });
+            }
+            order.MealSchedules.Add(meal);
+        }
+
+        order.StatusHistory.Add(new OrderStatusHistory
+        {
+            OrderId = order.Id,
+            PreviousStatus = null,
+            NewStatus = request.InitialStatus,
+            Remarks = "Manual order created",
+            ChangedByUserId = staffUserId,
+            ChangedAtUtc = _dateTimeService.UtcNow
+        });
+
+        await _dbContext.Orders.AddAsync(order, cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return await GetByIdAsync(order.Id, staffUserId, true, cancellationToken);
+    }
+
     public async Task<PagedResult<OrderListItemDto>> GetOrdersAsync(
         Guid currentUserId,
         bool isStaff,

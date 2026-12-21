@@ -1,5 +1,6 @@
 using SaiMoryaCaterers.Application.Common.Models;
 using SaiMoryaCaterers.Application.DTOs.Kirana;
+using SaiMoryaCaterers.Application.DTOs.Operations;
 using SaiMoryaCaterers.Application.DTOs.Orders;
 using SaiMoryaCaterers.Application.DTOs.Quotations;
 
@@ -17,6 +18,8 @@ public interface IQuotationService
 
 public interface IOrderService
 {
+    Task<IReadOnlyList<CustomerOptionDto>> GetCustomerOptionsAsync(CancellationToken cancellationToken = default);
+    Task<OrderDetailDto> CreateManualOrderAsync(CreateManualOrderRequest request, Guid staffUserId, CancellationToken cancellationToken = default);
     Task<PagedResult<OrderListItemDto>> GetOrdersAsync(Guid currentUserId, bool isStaff, OrderQueryRequest query, CancellationToken cancellationToken = default);
     Task<OrderDetailDto> GetByIdAsync(Guid orderId, Guid currentUserId, bool isStaff, CancellationToken cancellationToken = default);
     Task<OrderDetailDto> UpdateOrderStatusAsync(Guid orderId, Guid staffUserId, UpdateOrderStatusRequest request, CancellationToken cancellationToken = default);
@@ -28,4 +31,6 @@ public interface IPdfExportService
     byte[] GenerateOrderSummaryPdf(OrderDetailDto order);
     byte[] GenerateKiranaPdf(KiranaListDetailDto kirana, bool includeFinancials);
     byte[] GenerateCustomerKiranaPdf(CustomerKiranaExportDto customerKirana);
+    byte[] GenerateCustomerPaymentReceiptPdf(CustomerPaymentDto payment);
+    byte[] GenerateEmployeePaymentReceiptPdf(EmployeePaymentDto payment);
 }

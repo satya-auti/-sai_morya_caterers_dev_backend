@@ -3,6 +3,7 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using SaiMoryaCaterers.Application.Common.Interfaces;
 using SaiMoryaCaterers.Application.DTOs.Kirana;
+using SaiMoryaCaterers.Application.DTOs.Operations;
 using SaiMoryaCaterers.Application.DTOs.Orders;
 using SaiMoryaCaterers.Application.DTOs.Quotations;
 using SaiMoryaCaterers.Domain.Enums;
@@ -410,4 +411,95 @@ public sealed class PdfExportService : IPdfExportService
         MeasurementUnitType.Dozen => "doz",
         _ => unit.ToString()
     };
+
+    public byte[] GenerateCustomerPaymentReceiptPdf(CustomerPaymentDto p)
+    {
+        return Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A5);
+                page.Margin(24);
+                page.DefaultTextStyle(x => x.FontSize(10).FontColor("#242124"));
+
+                page.Header().Row(row =>
+                {
+                    row.RelativeItem().Column(c =>
+                    {
+                        c.Item().Text("SAI MORYA CATERERS").FontSize(16).Bold().FontColor("#6D1D26");
+                        c.Item().Text("PAYMENT RECEIPT").FontSize(11).Bold().FontColor("#E87A1E");
+                    });
+                    row.ConstantItem(150).AlignRight().Column(c =>
+                    {
+                        c.Item().Text($"Receipt: {p.PaymentReferenceNumber}").Bold();
+                        c.Item().Text($"Date: {p.PaymentDateUtc:dd-MMM-yyyy}");
+                    });
+                });
+
+                page.Content().PaddingVertical(16).Column(col =>
+                {
+                    col.Item().Border(1).BorderColor("#E6DFD5").Padding(12).Column(c =>
+                    {
+                        c.Item().Text($"Received From: {p.CustomerName}").Bold();
+                        c.Item().Text($"Order Number: {p.OrderNumber}");
+                        c.Item().Text($"Payment Type: {p.PaymentType}");
+                        c.Item().Text($"Payment Method: {p.PaymentMethod}");
+                        if (!string.IsNullOrWhiteSpace(p.TransactionReference))
+                            c.Item().Text($"Transaction Ref: {p.TransactionReference}");
+                        c.Item().Text($"Status: {p.TransactionStatus}");
+                        c.Item().PaddingTop(8).Text($"Amount Received: ₹{p.Amount:N2}").FontSize(14).Bold().FontColor("#6D1D26");
+                        if (!string.IsNullOrWhiteSpace(p.Remarks))
+                            c.Item().PaddingTop(4).Text($"Remarks: {p.Remarks}").FontSize(9);
+                    });
+                });
+
+                page.Footer().AlignCenter().Text("Thank you for choosing Sai Morya Caterers!").FontSize(9);
+            });
+        }).GeneratePdf();
+    }
+
+    public byte[] GenerateEmployeePaymentReceiptPdf(EmployeePaymentDto p)
+    {
+        return Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A5);
+                page.Margin(24);
+                page.DefaultTextStyle(x => x.FontSize(10).FontColor("#242124"));
+
+                page.Header().Row(row =>
+                {
+                    row.RelativeItem().Column(c =>
+                    {
+                        c.Item().Text("SAI MORYA CATERERS").FontSize(16).Bold().FontColor("#6D1D26");
+                        c.Item().Text("STAFF PAYMENT VOUCHER").FontSize(11).Bold().FontColor("#E87A1E");
+                    });
+                    row.ConstantItem(150).AlignRight().Column(c =>
+                    {
+                        c.Item().Text($"Ref: {p.PaymentReferenceNumber}").Bold();
+                        c.Item().Text($"Date: {p.PaymentDateUtc:dd-MMM-yyyy}");
+                    });
+                });
+
+                page.Content().PaddingVertical(16).Column(col =>
+                {
+                    col.Item().Border(1).BorderColor("#E6DFD5").Padding(12).Column(c =>
+                    {
+                        c.Item().Text($"Paid To: {p.RecipientName}").Bold();
+                        if (!string.IsNullOrWhiteSpace(p.OrderNumber))
+                            c.Item().Text($"Order: {p.OrderNumber}");
+                        if (!string.IsNullOrWhiteSpace(p.SalaryPeriod))
+                            c.Item().Text($"Salary Period: {p.SalaryPeriod}");
+                        c.Item().Text($"Payment Method: {p.PaymentMethod}");
+                        c.Item().PaddingTop(6).Text($"Net Payable: ₹{p.NetPayableAmount:N2}");
+                        c.Item().Text($"Paid Amount: ₹{p.PaidAmount:N2}").FontSize(13).Bold().FontColor("#6D1D26");
+                        c.Item().Text($"Pending Balance: ₹{p.PendingAmount:N2}");
+                    });
+                });
+
+                page.Footer().AlignCenter().Text("Sai Morya Caterers — Internal Payment Voucher").FontSize(9);
+            });
+        }).GeneratePdf();
+    }
 }

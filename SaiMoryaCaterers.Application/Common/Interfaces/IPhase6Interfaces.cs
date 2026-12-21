@@ -14,9 +14,11 @@ public interface IWorkforceService
 public interface IPaymentService
 {
     Task<OrderPaymentSummaryDto> GetOrderPaymentsAsync(Guid orderId, Guid currentUserId, bool isStaff, CancellationToken cancellationToken = default);
+    Task<CustomerPaymentDto> GetCustomerPaymentByIdAsync(Guid paymentId, Guid currentUserId, bool isStaff, CancellationToken cancellationToken = default);
     Task<CustomerPaymentDto> RecordCustomerPaymentAsync(RecordCustomerPaymentRequest request, Guid staffUserId, CancellationToken cancellationToken = default);
     Task<CustomerPaymentDto> ReverseCustomerPaymentAsync(Guid paymentId, Guid adminUserId, string reason, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<EmployeePaymentDto>> GetEmployeePaymentsAsync(Guid currentUserId, bool isAdminOrManager, CancellationToken cancellationToken = default);
+    Task<EmployeePaymentDto> GetEmployeePaymentByIdAsync(Guid paymentId, Guid currentUserId, bool isAdminOrManager, CancellationToken cancellationToken = default);
     Task<EmployeePaymentDto> RecordEmployeePaymentAsync(RecordEmployeePaymentRequest request, CancellationToken cancellationToken = default);
 }
 

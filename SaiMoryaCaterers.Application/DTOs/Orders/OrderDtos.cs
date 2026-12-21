@@ -16,6 +16,43 @@ public sealed record UpdateOrderStatusRequest(
     string? Remarks,
     string? CancellationReason);
 
+public sealed record CustomerOptionDto(
+    Guid CustomerProfileId,
+    string CustomerCode,
+    string FullName,
+    string PrimaryMobile);
+
+public sealed record CreateManualOrderMealRequest(
+    DateOnly MealDate,
+    MealType MealType,
+    int ExpectedGuests,
+    Guid? MenuPackageId,
+    decimal RatePerPerson,
+    FoodType FoodTypePreference,
+    IReadOnlyList<Guid> SelectedFoodItemIds);
+
+public sealed record CreateManualOrderRequest(
+    Guid CustomerId,
+    string FunctionName,
+    Guid FunctionTypeId,
+    DateOnly FunctionStartDate,
+    DateOnly FunctionEndDate,
+    string VenueName,
+    string VenueAddress,
+    string VillageOrCity,
+    string Taluka,
+    string District,
+    string State,
+    string PinCode,
+    string ContactPersonName,
+    string ContactMobile,
+    int ExpectedTotalGuests,
+    decimal DiscountAmount,
+    decimal TaxAmount,
+    decimal RequiredAdvanceAmount,
+    OrderStatus InitialStatus,
+    IReadOnlyList<CreateManualOrderMealRequest> MealSchedules);
+
 public sealed record OrderListItemDto(
     Guid Id,
     string OrderNumber,

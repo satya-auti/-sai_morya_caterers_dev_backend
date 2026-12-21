@@ -12,11 +12,13 @@ namespace SaiMoryaCaterers.API.Controllers;
 public sealed class PaymentsController : ControllerBase
 {
     private readonly IPaymentService _service;
+    private readonly IPdfExportService _pdfService;
     private readonly ICurrentUserService _currentUserService;
 
-    public PaymentsController(IPaymentService service, ICurrentUserService currentUserService)
+    public PaymentsController(IPaymentService service, IPdfExportService pdfService, ICurrentUserService currentUserService)
     {
         _service = service;
+        _pdfService = pdfService;
         _currentUserService = currentUserService;
     }
 
@@ -66,5 +68,27 @@ public sealed class PaymentsController : ControllerBase
         CancellationToken cancellationToken)
     {
         return Ok(ApiResponse<EmployeePaymentDto>.Ok(await _service.RecordEmployeePaymentAsync(request, cancellationToken), "Employee payment recorded."));
+    }
+
+    [HttpGet("customer/{paymentId:guid}/pdf")]
+    [Authorize(Roles = "Customer,Manager,Admin")]
+    public async Task<IActionResult> DownloadCustomerReceiptPdf(Guid paymentId, CancellationToken cancellationToken)
+    {
+        var userId = _currentUserService.UserId ?? throw new UnauthorizedAccessException();
+        var isStaff = _currentUserService.IsInRole("Admin") || _currentUserService.IsInRole("Manager");
+        var payment = await _service.GetCustomerPaymentByIdAsync(paymentId, userId, isStaff, cancellationToken);
+        var bytes = _pdfService.GenerateCustomerPaymentReceiptPdf(payment);
+        return File(bytes, "application/pdf", $"{payment.PaymentReferenceNumber}.pdf");
+    }
+
+    [HttpGet("employee/{paymentId:guid}/pdf")]
+    [Authorize(Roles = "Admin,Manager,Employee")]
+    public async Task<IActionResult> DownloadEmployeeReceiptPdf(Guid paymentId, CancellationToken cancellationToken)
+    {
+        var userId = _currentUserService.UserId ?? throw new UnauthorizedAccessException();
+        var isAdminOrManager = _currentUserService.IsInRole("Admin") || _currentUserService.IsInRole("Manager");
+        var payment = await _service.GetEmployeePaymentByIdAsync(paymentId, userId, isAdminOrManager, cancellationToken);
+        var bytes = _pdfService.GenerateEmployeePaymentReceiptPdf(payment);
+        return File(bytes, "application/pdf", $"{payment.PaymentReferenceNumber}.pdf");
     }
 }

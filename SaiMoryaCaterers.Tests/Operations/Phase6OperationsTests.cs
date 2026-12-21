@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Moq;
 using SaiMoryaCaterers.Application.Common.Interfaces;
 using SaiMoryaCaterers.Application.DTOs.Operations;
+using SaiMoryaCaterers.Application.DTOs.Orders;
 using SaiMoryaCaterers.Domain.Entities;
 using SaiMoryaCaterers.Domain.Enums;
 using SaiMoryaCaterers.Domain.Exceptions;
@@ -93,5 +94,35 @@ public sealed class Phase6OperationsTests
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
             ops.RecordInventoryTransactionAsync(new RecordInventoryTransactionRequest(
                 rice.Id, null, null, InventoryTransactionType.StockConsumed, 9999m, MeasurementUnitType.Kilogram, 95m, null, null, "Too much")));
+    }
+
+    [Fact]
+    public async Task ManualOrder_And_PaymentReceiptPdf_Succeeds()
+    {
+        var (db, _, payments, _) = CreateSut();
+        var dateTime = new DateTimeService();
+        var orderService = new OrderService(db, dateTime);
+        var pdfService = new PdfExportService();
+
+        var customer = await db.CustomerProfiles.FirstAsync();
+        var ft = await db.FunctionTypes.FirstAsync();
+        var adminId = await db.Users.Select(u => u.Id).FirstAsync();
+
+        var order = await orderService.CreateManualOrderAsync(new CreateManualOrderRequest(
+            customer.Id, "Manual Catering Order", ft.Id,
+            new DateOnly(2027, 4, 10), new DateOnly(2027, 4, 10),
+            "City Hall", "MG Road", "Pune", "Haveli", "Pune", "Maharashtra", "411001",
+            "Amit", "9820011111", 250, 0m, 0m, 25000m, OrderStatus.Confirmed,
+            [new CreateManualOrderMealRequest(new DateOnly(2027, 4, 10), MealType.Lunch, 250, null, 400m, FoodType.Vegetarian, [])]),
+            adminId);
+
+        Assert.StartsWith("SMC-ORD-", order.OrderNumber);
+        Assert.Equal(100000m, order.TotalAmount);
+
+        var pay = await payments.RecordCustomerPaymentAsync(new RecordCustomerPaymentRequest(
+            order.Id, PaymentType.BookingAdvance, 25000m, PaymentMethodType.UPI, "UPI999", null, null, TransactionStatus.Confirmed, "Advance"), adminId);
+
+        var receiptBytes = pdfService.GenerateCustomerPaymentReceiptPdf(pay);
+        Assert.True(receiptBytes.Length > 100);
     }
 }

@@ -25,6 +25,24 @@ public sealed class OrdersController : ControllerBase
         _currentUserService = currentUserService;
     }
 
+    [HttpGet("customers")]
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<CustomerOptionDto>>>> GetCustomers(CancellationToken cancellationToken)
+    {
+        return Ok(ApiResponse<IReadOnlyList<CustomerOptionDto>>.Ok(await _orderService.GetCustomerOptionsAsync(cancellationToken)));
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Manager,Admin")]
+    public async Task<ActionResult<ApiResponse<OrderDetailDto>>> CreateManual(
+        [FromBody] CreateManualOrderRequest request,
+        CancellationToken cancellationToken)
+    {
+        var staffId = _currentUserService.UserId ?? throw new UnauthorizedAccessException();
+        var created = await _orderService.CreateManualOrderAsync(request, staffId, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, ApiResponse<OrderDetailDto>.Ok(created, $"Order {created.OrderNumber} created."));
+    }
+
     [HttpGet]
     [Authorize(Roles = "Customer,Manager,Admin")]
     public async Task<ActionResult<ApiResponse<PagedResult<OrderListItemDto>>>> GetAll(
