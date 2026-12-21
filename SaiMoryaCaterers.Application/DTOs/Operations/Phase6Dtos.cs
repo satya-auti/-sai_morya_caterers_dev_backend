@@ -263,3 +263,7 @@ public sealed record BusinessReportDto(
     decimal TotalExpenses,
     decimal NetProfit,
     IReadOnlyList<BusinessReportRowDto> Rows);
+
+public sealed record BusinessSettingDto(string Key, string Value, string? Description);
+
+public sealed record SaveBusinessSettingsRequest(IReadOnlyList<BusinessSettingDto> Settings);

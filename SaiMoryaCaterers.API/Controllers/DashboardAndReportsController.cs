@@ -35,10 +35,12 @@ public sealed class DashboardController : ControllerBase
 public sealed class ReportsController : ControllerBase
 {
     private readonly IDashboardAndReportService _service;
+    private readonly IPdfExportService _pdfService;
 
-    public ReportsController(IDashboardAndReportService service)
+    public ReportsController(IDashboardAndReportService service, IPdfExportService pdfService)
     {
         _service = service;
+        _pdfService = pdfService;
     }
 
     [HttpGet("business")]
@@ -63,5 +65,18 @@ public sealed class ReportsController : ControllerBase
         var report = await _service.GetBusinessReportAsync(from, to, cancellationToken);
         var bytes = _service.ExportBusinessReportExcel(report);
         return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Business-Report-{from:yyyyMMdd}-{to:yyyyMMdd}.xlsx");
+    }
+
+    [HttpGet("business/pdf")]
+    public async Task<IActionResult> ExportBusinessReportPdf(
+        [FromQuery] DateOnly? fromDate,
+        [FromQuery] DateOnly? toDate,
+        CancellationToken cancellationToken)
+    {
+        var from = fromDate ?? new DateOnly(DateTime.UtcNow.Year, 1, 1);
+        var to = toDate ?? new DateOnly(DateTime.UtcNow.Year + 1, 12, 31);
+        var report = await _service.GetBusinessReportAsync(from, to, cancellationToken);
+        var bytes = _pdfService.GenerateBusinessReportPdf(report);
+        return File(bytes, "application/pdf", $"Business-Report-{from:yyyyMMdd}-{to:yyyyMMdd}.pdf");
     }
 }

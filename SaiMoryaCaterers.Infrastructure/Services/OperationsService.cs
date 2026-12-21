@@ -234,4 +234,40 @@ public sealed class OperationsService : IOperationsService
 
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<BusinessSettingDto>> GetBusinessSettingsAsync(CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.BusinessSettings
+            .AsNoTracking()
+            .OrderBy(s => s.Key)
+            .Select(s => new BusinessSettingDto(s.Key, s.Value, s.Description))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<BusinessSettingDto>> SaveBusinessSettingsAsync(SaveBusinessSettingsRequest request, CancellationToken cancellationToken = default)
+    {
+        var existing = await _dbContext.BusinessSettings.ToListAsync(cancellationToken);
+        foreach (var item in request.Settings)
+        {
+            var key = item.Key.Trim();
+            var match = existing.FirstOrDefault(x => x.Key == key);
+            if (match is null)
+            {
+                await _dbContext.BusinessSettings.AddAsync(new BusinessSetting
+                {
+                    Key = key,
+                    Value = item.Value.Trim(),
+                    Description = item.Description?.Trim()
+                }, cancellationToken);
+            }
+            else
+            {
+                match.Value = item.Value.Trim();
+                if (item.Description is not null) match.Description = item.Description.Trim();
+            }
+        }
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return await GetBusinessSettingsAsync(cancellationToken);
+    }
 }

@@ -81,4 +81,16 @@ public sealed class OperationsController : ControllerBase
         await _service.SubmitFeedbackAsync(userId, request, cancellationToken);
         return Ok(ApiResponse<object>.Ok(new { }, "Thank you for your feedback!"));
     }
+
+    [HttpGet("settings")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<BusinessSettingDto>>>> GetSettings(CancellationToken cancellationToken)
+        => Ok(ApiResponse<IReadOnlyList<BusinessSettingDto>>.Ok(await _service.GetBusinessSettingsAsync(cancellationToken)));
+
+    [HttpPut("settings")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<BusinessSettingDto>>>> SaveSettings(
+        [FromBody] SaveBusinessSettingsRequest request,
+        CancellationToken cancellationToken)
+        => Ok(ApiResponse<IReadOnlyList<BusinessSettingDto>>.Ok(await _service.SaveBusinessSettingsAsync(request, cancellationToken), "Business settings saved."));
 }

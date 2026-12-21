@@ -37,6 +37,9 @@ public interface IOperationsService
     Task MarkNotificationReadAsync(Guid notificationId, Guid userId, CancellationToken cancellationToken = default);
 
     Task SubmitFeedbackAsync(Guid customerUserId, SubmitFeedbackRequest request, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<BusinessSettingDto>> GetBusinessSettingsAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<BusinessSettingDto>> SaveBusinessSettingsAsync(SaveBusinessSettingsRequest request, CancellationToken cancellationToken = default);
 }
 
 public interface IDashboardAndReportService

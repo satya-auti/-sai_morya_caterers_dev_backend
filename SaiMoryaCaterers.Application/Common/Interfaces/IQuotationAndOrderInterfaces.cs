@@ -33,4 +33,5 @@ public interface IPdfExportService
     byte[] GenerateCustomerKiranaPdf(CustomerKiranaExportDto customerKirana);
     byte[] GenerateCustomerPaymentReceiptPdf(CustomerPaymentDto payment);
     byte[] GenerateEmployeePaymentReceiptPdf(EmployeePaymentDto payment);
+    byte[] GenerateBusinessReportPdf(BusinessReportDto report);
 }

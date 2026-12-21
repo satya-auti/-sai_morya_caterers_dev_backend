@@ -502,4 +502,75 @@ public sealed class PdfExportService : IPdfExportService
             });
         }).GeneratePdf();
     }
+
+    public byte[] GenerateBusinessReportPdf(BusinessReportDto r)
+    {
+        return Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(24);
+                page.DefaultTextStyle(x => x.FontSize(9).FontColor("#242124"));
+
+                page.Header().Row(row =>
+                {
+                    row.RelativeItem().Column(c =>
+                    {
+                        c.Item().Text("SAI MORYA CATERERS").FontSize(18).Bold().FontColor("#6D1D26");
+                        c.Item().Text($"Business & Profit Report ({r.FromDate:dd-MMM-yyyy} to {r.ToDate:dd-MMM-yyyy})").FontSize(10).Bold().FontColor("#E87A1E");
+                    });
+                    row.ConstantItem(150).AlignRight().Column(c =>
+                    {
+                        c.Item().Text($"Orders: {r.TotalOrders}").Bold();
+                        c.Item().Text($"Net Profit: ₹{r.NetProfit:N2}").Bold().FontColor("#6D1D26");
+                    });
+                });
+
+                page.Content().PaddingVertical(10).Table(table =>
+                {
+                    table.ColumnsDefinition(cols =>
+                    {
+                        cols.RelativeColumn(1.6f);
+                        cols.RelativeColumn(2.2f);
+                        cols.RelativeColumn(1.8f);
+                        cols.RelativeColumn(1.2f);
+                        cols.RelativeColumn(1.3f);
+                        cols.RelativeColumn(1.3f);
+                        cols.RelativeColumn(1.3f);
+                    });
+
+                    table.Header(h =>
+                    {
+                        h.Cell().Background("#6D1D26").Padding(4).Text("Order #").FontColor(Colors.White).Bold();
+                        h.Cell().Background("#6D1D26").Padding(4).Text("Function").FontColor(Colors.White).Bold();
+                        h.Cell().Background("#6D1D26").Padding(4).Text("Customer").FontColor(Colors.White).Bold();
+                        h.Cell().Background("#6D1D26").Padding(4).Text("Date").FontColor(Colors.White).Bold();
+                        h.Cell().Background("#6D1D26").Padding(4).AlignRight().Text("Revenue").FontColor(Colors.White).Bold();
+                        h.Cell().Background("#6D1D26").Padding(4).AlignRight().Text("Expenses").FontColor(Colors.White).Bold();
+                        h.Cell().Background("#6D1D26").Padding(4).AlignRight().Text("Profit").FontColor(Colors.White).Bold();
+                    });
+
+                    foreach (var row in r.Rows)
+                    {
+                        table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text(row.OrderNumber);
+                        table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text(row.FunctionName);
+                        table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text(row.CustomerName);
+                        table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).Text($"{row.FunctionDate:dd-MMM-yy}");
+                        table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).AlignRight().Text($"₹{row.Revenue:N0}");
+                        table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).AlignRight().Text($"₹{row.ActualExpenses:N0}");
+                        table.Cell().BorderBottom(1).BorderColor("#E6DFD5").Padding(4).AlignRight().Text($"₹{row.Profit:N0}").Bold();
+                    }
+                });
+
+                page.Footer().AlignCenter().Text(text =>
+                {
+                    text.Span("Sai Morya Caterers | Page ");
+                    text.CurrentPageNumber();
+                    text.Span(" of ");
+                    text.TotalPages();
+                });
+            });
+        }).GeneratePdf();
+    }
 }
