@@ -43,8 +43,9 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
     {
         builder.ToTable("Recipes");
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.RecipeName).HasMaxLength(150).IsRequired();
         builder.Property(x => x.PreparationNotes).HasMaxLength(1000);
-        builder.HasIndex(x => x.FoodItemId).IsUnique();
+        builder.HasIndex(x => x.FoodItemId);
 
         builder.HasOne(x => x.FoodItem)
             .WithMany()

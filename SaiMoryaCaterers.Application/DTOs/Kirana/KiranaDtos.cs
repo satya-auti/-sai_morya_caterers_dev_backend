@@ -51,8 +51,11 @@ public sealed record RecipeDto(
     Guid FoodItemId,
     string FoodItemName,
     string? FoodItemMarathiName,
+    string RecipeName,
     int StandardServingCount,
     string? PreparationNotes,
+    bool IsDefault,
+    bool IsActive,
     IReadOnlyList<RecipeIngredientDto> Ingredients);
 
 public sealed record SaveRecipeIngredientRequest(
@@ -63,10 +66,29 @@ public sealed record SaveRecipeIngredientRequest(
     string? Notes);
 
 public sealed record SaveRecipeRequest(
+    Guid? RecipeId,
     Guid FoodItemId,
+    string RecipeName,
     int StandardServingCount,
     string? PreparationNotes,
+    bool IsDefault,
+    bool IsActive,
     IReadOnlyList<SaveRecipeIngredientRequest> Ingredients);
+
+public sealed record RecipeVariantSummaryDto(
+    Guid RecipeId,
+    string RecipeName,
+    bool IsDefault);
+
+public sealed record OrderDishRecipeOptionDto(
+    Guid FoodItemId,
+    string FoodItemName,
+    string? MarathiName,
+    IReadOnlyList<RecipeVariantSummaryDto> Variants);
+
+public sealed record GenerateKiranaRequest(
+    bool ForceOverwrite = false,
+    Dictionary<Guid, Guid>? SelectedRecipes = null);
 
 public sealed record KiranaListItemDto(
     Guid Id,

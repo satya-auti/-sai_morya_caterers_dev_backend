@@ -137,25 +137,35 @@ public sealed class RecipeService : IRecipeService
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyList<RecipeDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RecipeDto>> GetAllAsync(bool includeInactive = true, CancellationToken cancellationToken = default)
     {
-        var recipes = await _dbContext.Recipes
+        var query = _dbContext.Recipes
             .Include(r => r.FoodItem)
             .Include(r => r.Ingredients).ThenInclude(ri => ri.Ingredient)
             .AsNoTracking()
+            .AsQueryable();
+
+        if (!includeInactive)
+        {
+            query = query.Where(r => r.IsActive);
+        }
+
+        var recipes = await query
             .OrderBy(r => r.FoodItem.Name)
+            .ThenByDescending(r => r.IsDefault)
+            .ThenBy(r => r.RecipeName)
             .ToListAsync(cancellationToken);
 
         return recipes.Select(MapRecipe).ToList();
     }
 
-    public async Task<RecipeDto?> GetByFoodItemIdAsync(Guid foodItemId, CancellationToken cancellationToken = default)
+    public async Task<RecipeDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var recipe = await _dbContext.Recipes
             .Include(r => r.FoodItem)
             .Include(r => r.Ingredients).ThenInclude(ri => ri.Ingredient)
             .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.FoodItemId == foodItemId, cancellationToken);
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
         return recipe is null ? null : MapRecipe(recipe);
     }
@@ -167,30 +177,58 @@ public sealed class RecipeService : IRecipeService
             throw new BusinessRuleException("Standard serving count must be greater than zero.");
         }
 
+        if (string.IsNullOrWhiteSpace(request.RecipeName))
+        {
+            throw new BusinessRuleException("Recipe name is required.");
+        }
+
         var foodItemExists = await _dbContext.FoodItems.AnyAsync(f => f.Id == request.FoodItemId, cancellationToken);
         if (!foodItemExists)
         {
             throw new NotFoundException(nameof(FoodItem), request.FoodItemId);
         }
 
-        var recipe = await _dbContext.Recipes
-            .Include(r => r.Ingredients)
-            .FirstOrDefaultAsync(r => r.FoodItemId == request.FoodItemId, cancellationToken);
+        Recipe? recipe = null;
+        if (request.RecipeId.HasValue)
+        {
+            recipe = await _dbContext.Recipes
+                .Include(r => r.Ingredients)
+                .FirstOrDefaultAsync(r => r.Id == request.RecipeId.Value, cancellationToken)
+                ?? throw new NotFoundException(nameof(Recipe), request.RecipeId.Value);
+        }
+
+        if (request.IsDefault)
+        {
+            var siblings = await _dbContext.Recipes
+                .Where(r => r.FoodItemId == request.FoodItemId && (!request.RecipeId.HasValue || r.Id != request.RecipeId.Value))
+                .ToListAsync(cancellationToken);
+            foreach (var s in siblings)
+            {
+                s.IsDefault = false;
+            }
+        }
 
         if (recipe is null)
         {
             recipe = new Recipe
             {
                 FoodItemId = request.FoodItemId,
+                RecipeName = request.RecipeName.Trim(),
                 StandardServingCount = request.StandardServingCount,
-                PreparationNotes = request.PreparationNotes?.Trim()
+                PreparationNotes = request.PreparationNotes?.Trim(),
+                IsDefault = request.IsDefault,
+                IsActive = request.IsActive
             };
             await _dbContext.Recipes.AddAsync(recipe, cancellationToken);
         }
         else
         {
+            recipe.FoodItemId = request.FoodItemId;
+            recipe.RecipeName = request.RecipeName.Trim();
             recipe.StandardServingCount = request.StandardServingCount;
             recipe.PreparationNotes = request.PreparationNotes?.Trim();
+            recipe.IsDefault = request.IsDefault;
+            recipe.IsActive = request.IsActive;
             recipe.Ingredients.Clear();
         }
 
@@ -208,7 +246,17 @@ public sealed class RecipeService : IRecipeService
         }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
-        return (await GetByFoodItemIdAsync(request.FoodItemId, cancellationToken))!;
+        return (await GetByIdAsync(recipe.Id, cancellationToken))!;
+    }
+
+    public async Task<RecipeDto> SetActiveStatusAsync(Guid id, bool isActive, CancellationToken cancellationToken = default)
+    {
+        var recipe = await _dbContext.Recipes.FirstOrDefaultAsync(r => r.Id == id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Recipe), id);
+
+        recipe.IsActive = isActive;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return (await GetByIdAsync(id, cancellationToken))!;
     }
 
     private static RecipeDto MapRecipe(Recipe r) =>
@@ -217,8 +265,11 @@ public sealed class RecipeService : IRecipeService
             r.FoodItemId,
             r.FoodItem.Name,
             r.FoodItem.MarathiName,
+            r.RecipeName,
             r.StandardServingCount,
             r.PreparationNotes,
+            r.IsDefault,
+            r.IsActive,
             r.Ingredients.Select(ri => new RecipeIngredientDto(
                 ri.Id,
                 ri.IngredientId,

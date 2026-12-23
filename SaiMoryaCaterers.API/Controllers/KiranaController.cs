@@ -35,14 +35,25 @@ public sealed class KiranaController : ControllerBase
         return Ok(ApiResponse<KiranaListDetailDto?>.Ok(await _kiranaService.GetByOrderIdAsync(orderId, cancellationToken)));
     }
 
+    [HttpGet("order/{orderId:guid}/recipe-options")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<OrderDishRecipeOptionDto>>>> GetOrderRecipeOptions(
+        Guid orderId,
+        CancellationToken cancellationToken)
+    {
+        return Ok(ApiResponse<IReadOnlyList<OrderDishRecipeOptionDto>>.Ok(
+            await _kiranaService.GetOrderRecipeOptionsAsync(orderId, cancellationToken)));
+    }
+
     [HttpPost("order/{orderId:guid}/generate")]
     public async Task<ActionResult<ApiResponse<KiranaListDetailDto>>> Generate(
         Guid orderId,
         [FromQuery] bool forceOverwrite = false,
+        [FromBody] GenerateKiranaRequest? request = null,
         CancellationToken cancellationToken = default)
     {
         var userId = _currentUserService.UserId ?? throw new UnauthorizedAccessException();
-        var result = await _kiranaService.GenerateForOrderAsync(orderId, userId, forceOverwrite, cancellationToken);
+        var overwrite = forceOverwrite || (request?.ForceOverwrite ?? false);
+        var result = await _kiranaService.GenerateForOrderAsync(orderId, userId, overwrite, request?.SelectedRecipes, cancellationToken);
         return Ok(ApiResponse<KiranaListDetailDto>.Ok(result, $"Kirana list v{result.VersionNumber} generated."));
     }
 

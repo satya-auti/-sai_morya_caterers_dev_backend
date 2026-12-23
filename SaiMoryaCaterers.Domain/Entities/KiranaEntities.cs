@@ -32,8 +32,11 @@ public class Recipe : AuditableEntity
     public Guid FoodItemId { get; set; }
     public FoodItem FoodItem { get; set; } = null!;
 
+    public string RecipeName { get; set; } = "Standard Recipe";
     public int StandardServingCount { get; set; } = 100;
     public string? PreparationNotes { get; set; }
+    public bool IsDefault { get; set; } = true;
+    public bool IsActive { get; set; } = true;
 
     public ICollection<RecipeIngredient> Ingredients { get; set; } = new List<RecipeIngredient>();
 }

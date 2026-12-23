@@ -211,12 +211,19 @@ public static class DatabaseSeeder
         }
         if (dalTadka is not null)
         {
-            var r = new Recipe { FoodItemId = dalTadka.Id, StandardServingCount = 100 };
+            var r = new Recipe { FoodItemId = dalTadka.Id, RecipeName = "Standard Dal Tadka", IsDefault = true, IsActive = true, StandardServingCount = 100 };
             r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = toorDal.Id, RequiredQuantity = 6m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 2m });
             r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = oil.Id, RequiredQuantity = 1.2m, Unit = MeasurementUnitType.Liter, WastagePercentage = 0m });
             r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = cumin.Id, RequiredQuantity = 100m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
             r.Ingredients.Add(new RecipeIngredient { RecipeId = r.Id, IngredientId = salt.Id, RequiredQuantity = 250m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
             recipes.Add(r);
+
+            var rSpecial = new Recipe { FoodItemId = dalTadka.Id, RecipeName = "Special Ghee Dal Tadka", IsDefault = false, IsActive = true, StandardServingCount = 100 };
+            rSpecial.Ingredients.Add(new RecipeIngredient { RecipeId = rSpecial.Id, IngredientId = toorDal.Id, RequiredQuantity = 7m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 2m });
+            rSpecial.Ingredients.Add(new RecipeIngredient { RecipeId = rSpecial.Id, IngredientId = ghee.Id, RequiredQuantity = 1.5m, Unit = MeasurementUnitType.Kilogram, WastagePercentage = 0m });
+            rSpecial.Ingredients.Add(new RecipeIngredient { RecipeId = rSpecial.Id, IngredientId = cumin.Id, RequiredQuantity = 120m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
+            rSpecial.Ingredients.Add(new RecipeIngredient { RecipeId = rSpecial.Id, IngredientId = salt.Id, RequiredQuantity = 250m, Unit = MeasurementUnitType.Gram, WastagePercentage = 0m });
+            recipes.Add(rSpecial);
         }
         if (puranPoli is not null)
         {

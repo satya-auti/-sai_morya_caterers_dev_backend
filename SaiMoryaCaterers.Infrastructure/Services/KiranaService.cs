@@ -33,10 +33,57 @@ public sealed class KiranaService : IKiranaService
         return kirana is null ? null : MapKirana(kirana);
     }
 
+    public async Task<IReadOnlyList<OrderDishRecipeOptionDto>> GetOrderRecipeOptionsAsync(Guid orderId, CancellationToken cancellationToken = default)
+    {
+        var order = await _dbContext.Orders
+            .Include(o => o.MealSchedules).ThenInclude(m => m.SelectedFoodItems).ThenInclude(sf => sf.FoodItem)
+            .Include(o => o.MealSchedules).ThenInclude(m => m.MenuPackage).ThenInclude(p => p!.PackageItems).ThenInclude(pi => pi.FoodItem)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Order), orderId);
+
+        var dishMap = new Dictionary<Guid, FoodItem>();
+        foreach (var meal in order.MealSchedules)
+        {
+            foreach (var sf in meal.SelectedFoodItems)
+            {
+                dishMap.TryAdd(sf.FoodItemId, sf.FoodItem);
+            }
+            if (meal.MenuPackage is not null)
+            {
+                foreach (var pi in meal.MenuPackage.PackageItems)
+                {
+                    dishMap.TryAdd(pi.FoodItemId, pi.FoodItem);
+                }
+            }
+        }
+
+        var dishIds = dishMap.Keys.ToList();
+        var recipes = await _dbContext.Recipes
+            .AsNoTracking()
+            .Where(r => r.IsActive && dishIds.Contains(r.FoodItemId))
+            .OrderByDescending(r => r.IsDefault)
+            .ThenBy(r => r.RecipeName)
+            .ToListAsync(cancellationToken);
+
+        return dishMap.Values
+            .OrderBy(f => f.Name)
+            .Select(f => new OrderDishRecipeOptionDto(
+                f.Id,
+                f.Name,
+                f.MarathiName,
+                recipes
+                    .Where(r => r.FoodItemId == f.Id)
+                    .Select(r => new RecipeVariantSummaryDto(r.Id, r.RecipeName, r.IsDefault))
+                    .ToList()))
+            .ToList();
+    }
+
     public async Task<KiranaListDetailDto> GenerateForOrderAsync(
         Guid orderId,
         Guid userId,
         bool forceOverwrite = false,
+        Dictionary<Guid, Guid>? selectedRecipes = null,
         CancellationToken cancellationToken = default)
     {
         var order = await _dbContext.Orders
@@ -69,10 +116,11 @@ public sealed class KiranaService : IKiranaService
             }
         }
 
-        var allRecipes = await _dbContext.Recipes
+        var activeRecipes = await _dbContext.Recipes
             .Include(r => r.Ingredients).ThenInclude(ri => ri.Ingredient)
+            .Where(r => r.IsActive)
             .AsNoTracking()
-            .ToDictionaryAsync(r => r.FoodItemId, cancellationToken);
+            .ToListAsync(cancellationToken);
 
         // Combine ingredient quantities across all meals and dishes in BaseUnit
         var aggregated = new Dictionary<Guid, (Ingredient Ingredient, decimal BaseQuantity)>();
@@ -90,7 +138,17 @@ public sealed class KiranaService : IKiranaService
 
             foreach (var foodItemId in dishIds)
             {
-                if (!allRecipes.TryGetValue(foodItemId, out var recipe))
+                Recipe? recipe = null;
+                if (selectedRecipes is not null && selectedRecipes.TryGetValue(foodItemId, out var chosenRecipeId))
+                {
+                    recipe = activeRecipes.FirstOrDefault(r => r.Id == chosenRecipeId && r.FoodItemId == foodItemId);
+                }
+                recipe ??= activeRecipes
+                    .Where(r => r.FoodItemId == foodItemId)
+                    .OrderByDescending(r => r.IsDefault)
+                    .FirstOrDefault();
+
+                if (recipe is null)
                 {
                     continue;
                 }
