@@ -20,7 +20,6 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString, npgsql =>
             {
                 npgsql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
-                npgsql.EnableRetryOnFailure(3);
             }));
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
